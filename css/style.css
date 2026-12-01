@@ -1,18 +1,18 @@
 /* Programação para Iniciantes — estilos */
-:root{--bg:#f5f6fb;--card:#fff;--ink:#1b1f3b;--mut:#5b6178;--line:#e2e5f0;--brand:#4f46e5;--brand-ink:#fff;--brand2:#7c3aed;--acc:#0d9488;--ok:#15803d;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdecec;--warn:#b45309;--warnbg:#fff4e0;--info:#1d4ed8;--infobg:#e8f0ff;--code:#0f172a;--codeink:#e2e8f0;--shadow:0 6px 24px rgba(30,30,80,.08);--r:16px;--side:292px}
-[data-theme=dark]{--bg:#0e1020;--card:#171a31;--ink:#eceefb;--mut:#a3a9c9;--line:#2a2e4f;--brand:#8b83ff;--brand-ink:#0e1020;--brand2:#b79bff;--acc:#2dd4bf;--ok:#4ade80;--okbg:#10301f;--bad:#f87171;--badbg:#3a1414;--warn:#fbbf24;--warnbg:#3a2a0c;--info:#93b4ff;--infobg:#16224a;--code:#0b0d1a;--shadow:none}
+:root{--bg:#f5f6fb;--card:#fff;--ink:#1b1f3b;--mut:#5b6178;--line:#e2e5f0;--brand:#007A35;--brand-ink:#fff;--brand2:#00A844;--acc:#0b6bcb;--hero1:#0B3A2A;--hero2:#007A35;--ok:#15803d;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdecec;--warn:#b45309;--warnbg:#fff4e0;--info:#1d4ed8;--infobg:#e8f0ff;--code:#0f172a;--codeink:#e2e8f0;--shadow:0 6px 24px rgba(30,30,80,.08);--r:16px;--sidew:292px}
+[data-theme=dark]{--bg:#0e1020;--card:#171a31;--ink:#eceefb;--mut:#a3a9c9;--line:#2a2e4f;--brand:#3BE37A;--brand-ink:#06210f;--brand2:#22C55E;--acc:#6cb4ff;--hero1:#0B3A2A;--hero2:#15803D;--ok:#4ade80;--okbg:#10301f;--bad:#f87171;--badbg:#3a1414;--warn:#fbbf24;--warnbg:#3a2a0c;--info:#93b4ff;--infobg:#16224a;--code:#0b0d1a;--shadow:none}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
 a{color:var(--brand)}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(124,58,237,.12);padding:.1em .4em;border-radius:6px;font-size:.92em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--brand) 12%,transparent);padding:.1em .4em;border-radius:6px;font-size:.92em}
 h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
 .sr{position:absolute;left:-9999px}
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 
 /* topo */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 20px;background:linear-gradient(90deg,#312e81,#6d28d9);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 20px;background:linear-gradient(90deg,var(--hero1),var(--hero2));color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.2)}
 .top .logo{font-weight:800;font-size:1.05rem;text-decoration:none;color:#fff;display:flex;gap:10px;align-items:center}
 .top .logo small{display:block;font-weight:500;opacity:.85;font-size:.74rem}
 .top .grow{flex:1}
@@ -23,12 +23,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 #menuBtn{display:none}
 
 /* layout */
-.layout{display:grid;grid-template-columns:var(--side) 1fr;min-height:calc(100vh - 58px)}
+.layout{display:grid;grid-template-columns:var(--sidew) 1fr;min-height:calc(100vh - 58px)}
 #side{background:var(--card);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
 #side h5{margin:14px 10px 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 #side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:.93rem}
-#side a:hover{background:rgba(79,70,229,.08)}
-#side a.on{background:rgba(79,70,229,.14);font-weight:700}
+#side a:hover{background:color-mix(in srgb,var(--brand) 8%,transparent)}
+#side a.on{background:color-mix(in srgb,var(--brand) 14%,transparent);font-weight:700}
 #side .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:.78rem;font-weight:700}
 #side a.on .n{background:var(--brand);color:var(--brand-ink)}
 #side .n.done{background:var(--ok);color:#fff}
@@ -53,10 +53,10 @@ main{padding:24px clamp(14px,3vw,36px) 60px;max-width:1120px;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* hero e home */
-.hero{background:linear-gradient(135deg,#312e81,#6d28d9 60%,#0d9488);color:#fff;border:0;padding:30px}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2) 70%,var(--acc));color:#fff;border:0;padding:30px}
 .hero h1{font-size:clamp(1.6rem,3vw,2.3rem)} .hero p{max-width:62ch;opacity:.95}
 .hero .btn{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff}
-.hero .btn.primary{background:#fff;color:#312e81}
+.hero .btn.primary{background:#fff;color:var(--hero1)}
 .feat{display:grid;gap:6px} .feat b{font-size:1.02rem}
 .feat .ico{font-size:1.8rem}
 .steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
@@ -81,7 +81,7 @@ main{padding:24px clamp(14px,3vw,36px) 60px;max-width:1120px;width:100%}
 .crumbs{font-size:.85rem;color:var(--mut)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;position:sticky;top:64px;z-index:10}
 .tabs a{padding:7px 12px;border-radius:11px;text-decoration:none;color:var(--ink);font-size:.9rem;font-weight:600;white-space:nowrap}
-.tabs a:hover{background:rgba(79,70,229,.1)} .tabs a.on{background:var(--brand);color:var(--brand-ink)}
+.tabs a:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)} .tabs a.on{background:var(--brand);color:var(--brand-ink)}
 .goals{margin:0;padding-left:20px} .goals li{margin:3px 0}
 .roteiro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .roteiro a{display:block;padding:12px;border-radius:14px;border:1px dashed var(--brand);text-decoration:none;color:var(--ink);font-size:.92rem}
@@ -170,3 +170,8 @@ footer{padding:22px;text-align:center;color:var(--mut);font-size:.85rem;border-t
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.top,#side,.tabs,footer{display:none}.layout{display:block}}
+
+/* Cores da plataforma Trilha Rali HUB: segue o tema escolhido em Ajustes (aparencia.js) */
+html[data-a11y-pintar]{--card:var(--panel);--mut:var(--muted);--brand:var(--accent);--brand-ink:var(--accent-ink);--brand2:color-mix(in srgb,var(--accent) 78%,#fff);--hero1:var(--side);--hero2:color-mix(in srgb,var(--accent) 62%,var(--side));--acc:var(--blue);--okbg:var(--ok-soft);--badbg:var(--bad-soft);--warnbg:var(--warn-soft)}
+html[data-a11y-pintar] .hero .btn.primary{color:var(--side)}
+html[data-a11y-pintar] #themeBtn{display:none}
