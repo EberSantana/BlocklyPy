@@ -310,6 +310,7 @@
   let saved = null; try { saved = localStorage.getItem('pi_theme'); } catch (e) { }
   setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   $('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-  $('#menuBtn').addEventListener('click', () => side.classList.toggle('open'));
+  $('#menuBtn').addEventListener('click', () => $('#hside').classList.toggle('open'));
+  window.addEventListener('hashchange', () => $('#hside').classList.remove('open'));
   route();
 })();

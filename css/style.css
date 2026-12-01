@@ -190,3 +190,53 @@ footer{padding:22px;text-align:center;color:var(--mut);font-size:.85rem;border-t
 html[data-a11y-pintar]{--card:var(--panel);--mut:var(--muted);--brand:var(--accent);--brand-ink:var(--accent-ink);--brand2:color-mix(in srgb,var(--accent) 78%,#fff);--hero1:var(--side);--hero2:color-mix(in srgb,var(--accent) 62%,var(--side));--acc:var(--blue);--okbg:var(--ok-soft);--badbg:var(--bad-soft);--warnbg:var(--warn-soft)}
 html[data-a11y-pintar] .hero .btn.primary{color:var(--side)}
 html[data-a11y-pintar] #themeBtn{display:none}
+
+/* ===== Integração visual com o Trilha Rali HUB (mesma estrutura: menu lateral com logo, topo claro, destaque verde) ===== */
+:root{--hubl:#F2FBF4;--hubm:#E3F7E8;--hubh:#7EE2A0;--hub1:#00A844;--hub2:#22C55E;--hub0:#008A3A}
+html[data-a11y-pintar]{--hub0:color-mix(in srgb,var(--accent) 85%,#000);--hub1:var(--accent);--hub2:color-mix(in srgb,var(--accent) 78%,#fff);--hubl:color-mix(in srgb,var(--accent) 7%,var(--panel));--hubm:color-mix(in srgb,var(--accent) 16%,var(--panel));--hubh:color-mix(in srgb,var(--accent) 50%,var(--panel))}
+body{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{grid-template-columns:292px 1fr;min-height:100vh}
+.hside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--line);padding:22px 16px 0;overflow:hidden auto}
+.hlogo{display:block;margin:0 6px 14px}.hlogo img{display:block;width:100%;max-width:236px;height:auto}
+html[data-a11y-esq="escuro"] .hlogo img,html[data-theme="dark"] .hlogo img{content:url(/disciplinas/img/logo-hub-escuro.png)}
+html[data-a11y-esq="claro"] .hlogo img{content:url(/disciplinas/img/logo-hub.png)}
+.hback{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;margin-bottom:6px;border-radius:12px;font-weight:700;color:var(--brand);text-decoration:none;border:1px solid var(--line)}
+.hback:hover{background:var(--hubm)}
+#side{position:static;height:auto;flex:1;border:0;background:none;padding:6px 0;overflow:visible}
+#side a{border-radius:12px;font-weight:600;min-height:44px}
+#side a:hover{background:var(--hubm)}
+#side a.on{background:linear-gradient(90deg,var(--hub1),var(--hub2));color:var(--brand-ink);box-shadow:0 6px 14px color-mix(in srgb,var(--hub1) 28%,transparent)}
+#side a.on .t small{color:inherit;opacity:.9}
+#side a.on .n{background:rgba(255,255,255,.28);color:var(--brand-ink)}
+#side a.on .mini{background:rgba(255,255,255,.3)}#side a.on .mini i{background:#fff}
+.hifs{margin-top:10px;padding:18px 6px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.25}
+.hmain{min-width:0;display:flex;flex-direction:column}
+.top{position:static;background:var(--bg);color:var(--ink);box-shadow:none;padding:16px clamp(16px,3vw,36px)}
+.top .logo{color:var(--ink);font-weight:800;font-size:1.45rem;line-height:1.15}
+.top .logo small{opacity:1;color:var(--mut);font-weight:500;font-size:.85rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip.ready{background:var(--okbg);color:var(--ok)}.chip.error{background:var(--badbg);color:var(--bad)}.chip.loading{background:var(--warnbg);color:var(--warn)}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.iconbtn:hover{background:var(--hubm)}
+main{padding-top:8px}
+.card{border-radius:18px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,var(--hubl) 0%,var(--hubm) 48%,var(--hubh) 75%,var(--hub2) 100%);color:#0F172A;border-radius:22px;padding:30px clamp(20px,3vw,40px);box-shadow:0 8px 24px color-mix(in srgb,var(--hub0) 14%,transparent)}
+.hero>*{position:relative;z-index:1;max-width:min(62ch,58%)}
+.hero::after{content:"";position:absolute;right:0;top:0;bottom:0;width:42%;background:url(/disciplinas/img/hub-hero.webp) right center/contain no-repeat}
+.hero h1{font-weight:900;color:#0F172A}.hero p{color:#1E293B;opacity:1}
+.hero .btn{border-color:var(--hub1);background:rgba(255,255,255,.7);color:#0F172A}
+.hero .btn.primary{background:linear-gradient(90deg,var(--hub0),var(--hub1));color:var(--brand-ink);border-color:transparent;box-shadow:0 8px 18px color-mix(in srgb,var(--hub0) 35%,transparent)}
+html[data-a11y-pintar] .hero .btn.primary,html[data-a11y-pintar] .hero .btn.primary:hover{color:var(--brand-ink)}
+.hero progress,.hero .bar{background:rgba(255,255,255,.6)}
+html[data-theme="dark"] .hero,html[data-a11y-esq="escuro"] .hero{background:linear-gradient(115deg,#0F2A1F 0%,#0E3A27 55%,#16A34A 130%);color:#E6EDF5}
+html[data-theme="dark"] .hero h1,html[data-theme="dark"] .hero p,html[data-a11y-esq="escuro"] .hero h1,html[data-a11y-esq="escuro"] .hero p{color:#F1F5F9}
+html[data-theme="dark"] .hero .btn:not(.primary),html[data-a11y-esq="escuro"] .hero .btn:not(.primary){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .hside{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .hside.open{transform:none}
+  #side,#side.open{transform:none;position:static;width:auto;box-shadow:none}
+  .hero>*{max-width:none}.hero::after{display:none}
+}
+@media print{.hside{display:none}}
+html[data-theme="dark"] .hero .btn.primary,html[data-a11y-esq="escuro"] .hero .btn.primary{background:linear-gradient(90deg,var(--hub1),var(--hub2));color:var(--brand-ink)}
