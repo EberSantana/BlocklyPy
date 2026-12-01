@@ -26,43 +26,90 @@ const Trilha = (() => {
     { id: 'nest', t: 'Laços aninhados', m: 13, x: 260, y: 520, d: 'Um laço dentro de outro: o de fora conta linhas; o de dentro, colunas. print(..., end="") continua na mesma linha.' },
     { id: 'list', t: 'Listas', m: 14, x: 600, y: 520, d: 'Guardam vários valores em sequência. lista = [] cria; lista.append(x) acrescenta no final.' }
   ];
-  const EDGES = [['alg', 'print'], ['print', 'tipos'], ['tipos', 'arit'], ['arit', 'var'], ['print', 'var'], ['var', 'in'], ['in', 'if'], ['arit', 'if'], ['if', 'else'], ['else', 'elif'], ['elif', 'log'], ['if', 'log'], ['in', 'for'], ['if', 'for'], ['for', 'mod'], ['arit', 'mod'], ['mod', 'brk'], ['for', 'brk'], ['brk', 'ctl'], ['for', 'ctl'], ['ctl', 'nest'], ['print', 'nest'], ['ctl', 'list'], ['var', 'list']];
 
-  function mapa(root, go) {
+  // pré-requisitos reais (usados ao selecionar um conceito)
+  const REQ = { print: ['alg'], tipos: ['print'], arit: ['tipos'], var: ['arit'], in: ['var'], if: ['in', 'arit'], else: ['if'], elif: ['else'], log: ['elif'], for: ['in', 'if'], mod: ['arit', 'for'], brk: ['for', 'if'], ctl: ['for'], nest: ['ctl', 'print'], list: ['var', 'ctl'] };
+
+  function mapa(root) {
     const NS = 'http://www.w3.org/2000/svg';
     const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-    const svg = mk('svg', { id: 'mapsvg', viewBox: '0 0 700 580', role: 'group', 'aria-label': 'Mapa de conceitos do curso' });
     const byId = {}; NODES.forEach(n => { byId[n.id] = n; });
-    const edgeEls = EDGES.map(([a, b]) => {
-      const A = byId[a], B = byId[b], p = mk('path', { class: 'edge', d: `M${A.x} ${A.y} C${A.x} ${(A.y + B.y) / 2} ${B.x} ${(A.y + B.y) / 2} ${B.x} ${B.y}` });
-      svg.append(p); return { a, b, p };
+    const canvas = el('div', { class: 'maplanes' });
+    const svg = mk('svg', { class: 'mapedges', 'aria-hidden': 'true' });
+    const defs = mk('defs', {});
+    [['mk-n', 'var(--muted)'], ['mk-p', '#0d9488'], ['mk-x', '#d97706']].forEach(([id, col]) => {
+      const m = mk('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+      m.append(mk('path', { d: 'M0 0 L10 5 L0 10 z', style: `fill:${col}` })); defs.append(m);
     });
-    const nodeEls = {};
-    NODES.forEach(n => {
-      const g = mk('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${n.t}, aula ${n.m}` });
-      const c = mk('circle', { cx: n.x, cy: n.y, r: 34, stroke: groupOf(n.m).cor });
-      const t1 = mk('text', { x: n.x, y: n.y - 2 }); t1.textContent = n.t.length > 13 ? n.t.split(' ')[0] : n.t;
-      const t2 = mk('text', { x: n.x, y: n.y + 14 }); t2.textContent = n.t.length > 13 ? n.t.split(' ').slice(1).join(' ') : 'aula ' + n.m;
-      g.append(c, t1, t2); svg.append(g); nodeEls[n.id] = g;
-      const pick = () => select(n.id);
-      g.addEventListener('click', pick);
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    svg.append(defs); canvas.append(svg);
+    const nodeEls = {}, seq = [], laneOf = {};
+    GROUPS.forEach((g, gi) => {
+      const ns = NODES.filter(n => n.m >= g.de && n.m <= g.ate);
+      const lane = el('section', { class: 'lane', style: `--c:${g.cor}` }, el('h3', { class: 'lane-h' }, g.nome));
+      ns.forEach((n, i) => {
+        const b = el('button', { class: 'mnode', type: 'button', 'data-id': n.id, 'aria-label': `${n.t}, aula ${n.m}` }, el('span', { class: 'mn-a' }, 'Aula ' + n.m), el('span', { class: 'mn-t' }, n.t));
+        b.addEventListener('click', () => select(n.id));
+        nodeEls[n.id] = b; laneOf[n.id] = gi; lane.append(b);
+        if (i > 0) seq.push([ns[i - 1].id, n.id]);
+      });
+      canvas.append(lane);
+      const nx = NODES.filter(n => n.m >= (GROUPS[gi + 1] || {}).de && n.m <= (GROUPS[gi + 1] || {}).ate)[0];
+      if (nx) seq.push([ns[ns.length - 1].id, nx.id]);
     });
-    const panel = el('aside', { class: 'card', 'aria-live': 'polite' }, el('h3', {}, 'Conceitos conectados'), el('p', { class: 'muted' }, 'Clique (ou use Tab + Enter) em um conceito para ver a explicação e quais ideias estão ligadas a ele. As linhas mostram “precisa de”.'));
+
+    let sel = null;
+    function path(a, b) {
+      const o = canvas.getBoundingClientRect(), A = nodeEls[a].getBoundingClientRect(), B = nodeEls[b].getBoundingClientRect();
+      const r = x => ({ l: x.left - o.left, r: x.right - o.left, t: x.top - o.top, b: x.bottom - o.top, cx: (x.left + x.right) / 2 - o.left, cy: (x.top + x.bottom) / 2 - o.top });
+      const p = r(A), q = r(B), sameRow = Math.abs(p.cy - q.cy) < 12, sameCol = Math.abs(p.cx - q.cx) < 12;
+      const adj = Math.abs(NODES.findIndex(n => n.id === a) - NODES.findIndex(n => n.id === b)) === 1;
+      if (sameRow) {
+        if (adj) { const lx = q.l > p.l; return `M${lx ? p.r : p.l} ${p.cy} L${lx ? q.l : q.r} ${q.cy}`; }
+        const lift = 18; return `M${p.cx} ${p.t} C${p.cx} ${p.t - lift} ${q.cx} ${q.t - lift} ${q.cx} ${q.t}`;
+      }
+      const cross = laneOf[a] !== laneOf[b];
+      if (sameCol && cross && adj) { const dn = q.t > p.t, x = p.l + 26; return `M${x} ${dn ? p.b : p.t} L${x} ${dn ? q.t : q.b}`; }
+      if (sameCol) {
+        if (adj) { const dn = q.t > p.t; return `M${p.cx} ${dn ? p.b : p.t} L${q.cx} ${dn ? q.t : q.b}`; }
+        return `M${p.r} ${p.cy} C${p.r + 22} ${p.cy} ${q.r + 22} ${q.cy} ${q.r} ${q.cy}`;
+      }
+      const dn = q.t > p.t, y1 = dn ? p.b : p.t, y2 = dn ? q.t : q.b, k = (y2 - y1) * 0.55;
+      return `M${p.cx} ${y1} C${p.cx} ${y1 + k} ${q.cx} ${y2 - k} ${q.cx} ${y2}`;
+    }
+    function draw() {
+      const o = canvas.getBoundingClientRect();
+      svg.setAttribute('width', o.width); svg.setAttribute('height', o.height); svg.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+      [...svg.querySelectorAll('path.e')].forEach(p => p.remove());
+      const add = (a, b, cls, mkr) => svg.append(mk('path', { class: 'e ' + cls, d: path(a, b), 'marker-end': `url(#${mkr})` }));
+      seq.forEach(([a, b]) => add(a, b, 'seq' + (sel ? ' faint' : ''), 'mk-n'));
+      if (sel) {
+        (REQ[sel] || []).forEach(a => add(a, sel, 'pre', 'mk-p'));
+        Object.keys(REQ).filter(k => REQ[k].includes(sel)).forEach(k => add(sel, k, 'nxt', 'mk-x'));
+      }
+    }
+    const panel = el('aside', { class: 'card mappanel', 'aria-live': 'polite' });
+    const hint = () => panel.replaceChildren(el('h3', {}, 'Como ler o mapa'),
+      el('p', { class: 'muted' }, 'Cada faixa é um bloco do curso, na ordem em que você estuda (→ e ↓). Clique em um conceito para ver o que ele exige e o que ele destrava.'),
+      el('div', { class: 'legend' }, el('span', {}, el('i', { class: 'dot', style: 'background:#0d9488' }), 'Antes, entenda'), el('span', {}, el('i', { class: 'dot', style: 'background:#d97706' }), 'Abre caminho para')));
+    function chips(ids) { return el('div', { class: 'chips' }, ids.map(i => { const b = el('button', { class: 'chip', type: 'button' }, byId[i].t); b.addEventListener('click', () => select(i)); return b; })); }
     function select(id) {
-      const n = byId[id]; const near = new Set([id]);
-      edgeEls.forEach(e => { const hit = e.a === id || e.b === id; e.p.classList.toggle('hl', hit); if (hit) { near.add(e.a); near.add(e.b); } });
-      NODES.forEach(x => { nodeEls[x.id].classList.toggle('dim', !near.has(x.id)); nodeEls[x.id].classList.toggle('sel', x.id === id); });
-      const pre = EDGES.filter(e => e[1] === id).map(e => byId[e[0]].t), pos = EDGES.filter(e => e[0] === id).map(e => byId[e[1]].t);
-      panel.replaceChildren(el('h3', {}, n.t), el('span', { class: 'pill' }, `Aula ${n.m}`), el('p', {}, n.d),
-        pre.length ? el('p', {}, el('b', {}, 'Antes, entenda: '), pre.join(', ')) : null,
-        pos.length ? el('p', {}, el('b', {}, 'Abre caminho para: '), pos.join(', ')) : null,
+      sel = sel === id ? null : id;
+      const pre = sel ? REQ[sel] || [] : [], nxt = sel ? Object.keys(REQ).filter(k => REQ[k].includes(sel)) : [];
+      NODES.forEach(n => { const e = nodeEls[n.id]; e.classList.toggle('sel', n.id === sel); e.classList.toggle('pre', pre.includes(n.id)); e.classList.toggle('nxt', nxt.includes(n.id)); e.classList.toggle('dim', !!sel && n.id !== sel && !pre.includes(n.id) && !nxt.includes(n.id)); });
+      draw();
+      if (!sel) return hint();
+      const n = byId[sel];
+      panel.replaceChildren(el('div', { class: 'row' }, el('h3', { style: 'margin:0;flex:1' }, n.t), el('span', { class: 'pill' }, `Aula ${n.m}`)), el('p', {}, n.d),
+        pre.length ? el('div', {}, el('b', { class: 'tpre' }, 'Antes, entenda'), chips(pre)) : null,
+        nxt.length ? el('div', {}, el('b', { class: 'tnxt' }, 'Abre caminho para'), chips(nxt)) : null,
         el('a', { class: 'btn primary', href: `#/m/${n.m}/guia` }, `Ir para a Aula ${n.m} →`));
     }
-    const legend = el('div', { class: 'legend' }, GROUPS.map(g => el('span', {}, el('i', { class: 'dot', style: `background:${g.cor}` }), g.nome)));
+    hint();
     root.append(el('div', { class: 'stack' },
-      el('div', { class: 'card' }, el('h2', {}, '🕸️ Mapa de conceitos'), el('p', { class: 'muted' }, 'Veja como as ideias do curso se encaixam. Programar é construir: cada conceito se apoia nos anteriores.'), legend),
-      el('div', { class: 'mapwrap' }, svg, panel)));
+      el('div', { class: 'card' }, el('h2', {}, '🕸️ Mapa de conceitos'), el('p', { class: 'muted' }, 'Veja como as ideias do curso se encaixam: cada conceito se apoia nos anteriores.')),
+      canvas, panel));
+    requestAnimationFrame(draw);
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(canvas); else window.addEventListener('resize', draw);
   }
 
   function timeline(root, MODS, pct) {
